@@ -1,0 +1,32 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ant-doc"
+dynamic = ["version"]
+description = "Генератор технической документации по ГОСТ из YAML"
+readme = "README.md"
+license = "MIT AND OFL-1.1"
+license-files = ["LICENSE", "src/ant_doc/fonts/OFL.txt"]
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6.0", "fonttools>=4.60", "typst>=0.15,<0.16", "uharfbuzz>=0.50"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pdfplumber>=0.11", "pypdfium2>=5"]
+
+[project.scripts]
+ant-doc = "ant_doc.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/ant-lab-ru/ant-doc"
+
+[tool.hatch.version]
+path = "src/ant_doc/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ant_doc"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["tests"]
