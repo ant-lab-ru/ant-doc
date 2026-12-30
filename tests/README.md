@@ -99,10 +99,22 @@
 | Опечатка в `ant-doc.yml` — ошибка | `test_unknown_project_key_is_an_error` |
 | Подмена шрифта — ошибка | `test_replaced_font_is_an_error` |
 | Одно описание всегда даёт один и тот же PDF | `test_same_input_same_file` |
-| По ключу `--svg` появляется SVG | `test_svg_for_readme` |
+| По ключу `--svg` рядом с описанием появляется SVG, а в папку `--out` попадает только PDF с полным именем | `test_svg_for_readme` |
+| В SVG только схема: он меньше листа и не зависит от основной надписи | `test_svg_has_no_frame` |
+| Числа в SVG округлены до сотых | `test_svg_numbers_are_short` |
+| Пока нет обозначения, PDF называется как описание | `test_draft_is_named_after_description` |
+| Данные `ant-doc.yml` спускаются от корня через сабмодули | `test_settings_come_down_through_submodules` |
+| `ant-doc.yml` вне папки `docs` не читается | `test_settings_outside_docs_are_ignored` |
+| Описание вне папки `docs` — ошибка | `test_description_outside_docs_is_an_error` |
+| При сборке папки описания берутся только из `docs` | `test_folder_is_searched_only_in_docs` |
+| Ближний `ant-doc.yml` заменяет отдельные поля, а не весь файл | `test_nearest_settings_win_field_by_field` |
+| Пустая строка убирает унаследованное поле | `test_empty_string_clears_inherited_field` |
+| Самостоятельный репозиторий чужие данные не наследует | `test_settings_stop_at_independent_repository` |
+| Ошибка называет файл `ant-doc.yml`, в котором она сделана | `test_error_names_the_settings_file` |
 | Имена файлов из macOS узнаются | `test_file_name_from_macos` |
 | `ant-doc.yml` не принимается за документ | `test_project_file_is_not_a_document` |
 | Посчитанная строка не переносится сама | `test_measured_text_stays_on_one_line` |
+| В графе 11 PDF между инициалами нет пробела, даже если он задан в YAML. Правило заимствовано из ГОСТ Р 7.0.97-2025, п. 5.22 | `test_signer_initials_have_no_space` |
 | Свободная строка подписей получает своё название | `test_free_row_has_its_own_label` |
 | Пробел перед кодом документа можно убрать | `test_designation_without_space` |
 | Файл шрифта собран из приложенного исходника | `test_font_is_built_from_source` |
@@ -133,4 +145,13 @@
 | `test_checks_catch_violations.py` | Портит генератор и смотрит, заметят ли это проверки |
 | `test_descriptions.py` | Следит, чтобы описания не отставали от кода |
 
-Запуск: `pytest`. Только соответствие стандартам: `pytest tests/gost`.
+## Запуск
+
+Из корня репозитория:
+
+```sh
+.venv/bin/pip install -e '.[dev]'
+.venv/bin/pytest
+```
+
+Только соответствие стандартам: `.venv/bin/pytest tests/gost`.

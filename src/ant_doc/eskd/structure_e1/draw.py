@@ -31,6 +31,7 @@ PARALLEL_LINE_STEP = 3
 ARROW_CLEARANCE = 4
 TURN_PENALTY = 4
 FRAME_MARGIN = 10
+PICTURE_MARGIN = 3
 STAMP_CLEARANCE = 10
 TOP_UNDER_GRAPH_26 = 21
 LINE_TO_LABEL_GAP = 1
@@ -165,15 +166,23 @@ def build(stamp: Stamp, font: Font, description, max_sheet: str):
         raise LayoutError("линии связей сливаются или идут ближе 3 мм: " + "; ".join(crowded)
                           + " — переставьте блоки в сетке")
     layout = _measure(Layout(list(placed.values()), routes))
+    picture = _picture(font, layout)
     for fmt in formats_up_to(max_sheet):
         width, height = FORMATS[fmt]
         if _move_into_sheet_field(layout, width, height):
             sheet = Sheet(width, height)
             _draw(sheet, font, layout)
             draw_frame(sheet, font, fmt, stamp, "1", sheets=1)
-            return sheet, fmt
+            return sheet, fmt, picture
     raise LayoutError(f"сетка {len(grid[0])} × {len(grid)} клеток не помещается на {max_sheet}: "
                      "уберите клетки, укрупните схему или сократите надписи связей")
+
+
+def _picture(font: Font, layout: Layout) -> Sheet:
+    _shift(layout, PICTURE_MARGIN - layout.field[0], PICTURE_MARGIN - layout.field[1])
+    picture = Sheet(layout.width + 2 * PICTURE_MARGIN, layout.height + 2 * PICTURE_MARGIN)
+    _draw(picture, font, layout)
+    return picture
 
 
 def _blocks(font: Font, blocks: list, grid: list) -> dict:

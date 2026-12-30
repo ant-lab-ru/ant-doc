@@ -148,8 +148,8 @@ def test_form_1_content(scheme):
 
 def test_signers_stand_next_to_their_roles(scheme):
     corner = title_block(scheme)
-    signers = {25: "И. И. Иванов", 30: "П. П. Петров", 35: "С. С. Сидоров", 45: "К. К. Кузнецов",
-               50: "В. В. Васильев"}
+    signers = {25: "И.И. Иванов", 30: "П.П. Петров", 35: "С.С. Сидоров", 45: "К.К. Кузнецов",
+               50: "В.В. Васильев"}
     for top, name in signers.items():
         assert scheme.text_in(Box(17, top, 40, top + 5).moved(corner.x0, corner.y0)) == name
 

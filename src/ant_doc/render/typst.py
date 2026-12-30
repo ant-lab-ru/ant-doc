@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from pathlib import Path
 
 import typst
@@ -10,17 +11,25 @@ from ..font import Font
 from ..geometry import ARROW_LENGTH, ARROW_WIDTH, Arc, Circle, Line, Rect, Text
 
 
+LONG_NUMBER = re.compile(r"-?\d+\.\d{3,}")
+
+
 class PossibleFontSubstitution(Exception):
     pass
 
 
 def write(sheets: list, font: Font, path: Path):
-    _, warnings = typst.compile_with_warnings(
-        typst_source(sheets, font).encode("utf-8"), output=str(path), format=path.suffix[1:],
+    content, warnings = typst.compile_with_warnings(
+        typst_source(sheets, font).encode("utf-8"), format=path.suffix[1:],
         font_paths=[str(font.path.parent)], ignore_system_fonts=True)
     if warnings:
-        path.unlink(missing_ok=True)
         raise PossibleFontSubstitution("; ".join(warning.message for warning in warnings))
+    path.write_bytes(_round_numbers(content) if path.suffix == ".svg" else content)
+
+
+def _round_numbers(svg: bytes) -> bytes:
+    return LONG_NUMBER.sub(lambda number: f"{float(number[0]):.2f}".rstrip("0").rstrip("."),
+                           svg.decode("utf-8")).encode("utf-8")
 
 
 def _mm(value: float) -> str:

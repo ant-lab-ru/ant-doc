@@ -65,9 +65,10 @@ def test_random_scheme_complies_or_is_refused(tmp_path, seed, capsys):
     path = write_description(tmp_path, random_scheme(seed))
     if main([str(path)]) != 0:
         assert "линии связей сливаются или идут ближе 3 мм" in capsys.readouterr().err
-        assert not path.with_suffix(".pdf").exists()
+        assert not list(path.parent.glob("*.pdf"))
         return
-    sheet = MeasuredSheet(path.with_suffix(".pdf"))
+    [pdf] = path.parent.glob("*.pdf")
+    sheet = MeasuredSheet(pdf)
     assert all(distance >= MIN_DISTANCE_BETWEEN_LINES - INSTRUMENT_ERROR
                for distance in distances_between_parallel_lines(sheet))
     assert not any(is_crossed_by_link(sheet, block) for block in blocks(sheet))

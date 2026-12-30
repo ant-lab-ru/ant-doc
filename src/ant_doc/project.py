@@ -7,6 +7,7 @@ from .sheet import SHEET_ORDER, Stamp
 from .yaml_file import DescriptionError, read_yaml
 
 FILE_NAME = "ant-doc.yml"
+DOCS_FOLDER = "docs"
 
 STAMP, ITEMS, OPTIONS = "Основная надпись", "Изделия", "Параметры"
 ORGANIZATION, LITERA, EXTRA = "Организация", "Литера", "Свободная строка"
@@ -36,28 +37,79 @@ class Project:
     max_sheet: str = "А3"
     space: bool = True
 
+    def file_stem(self, code: str, doc_code: str) -> str:
+        designation = self.items.get(code, Item()).designation
+        return f"{designation}{self._separator}{doc_code} {code}" if designation else f"{code}-{doc_code}"
+
+    @property
+    def _separator(self) -> str:
+        return " " if self.space else ""
+
     def stamp(self, code: str, doc_code: str, doc_name: str) -> Stamp:
         item = self.items.get(code, Item())
         item_designation = item.designation or code
-        separator = " " if self.space else ""
-        return Stamp(designation=item_designation + separator + doc_code, name=item.name, doc_name=doc_name,
+        return Stamp(designation=item_designation + self._separator + doc_code, name=item.name, doc_name=doc_name,
                      organization=self.organization, litera=[self.litera] if self.litera else [],
                      signatures=self.signatures, extra_label=self.extra_label, first_use=item.first_use)
 
 
-def find_nearest(start: Path) -> Project:
-    for folder in [start, *start.parents]:
-        if (folder / FILE_NAME).is_file():
-            return load(folder / FILE_NAME)
-        is_repository_root = (folder / ".git").exists()
-        if is_repository_root:
+def is_in_docs(path: Path) -> bool:
+    for folder in path.resolve().parents:
+        if folder.name == DOCS_FOLDER:
+            return True
+        if (folder / ".git").exists():
             break
-    return Project()
+    return False
 
 
-def load(path: Path) -> Project:
+def find(start: Path) -> Project:
+    return load(*reversed(_files_from(start)))
+
+
+def _files_from(start: Path) -> list:
+    files = []
+    for folder in [start, *start.parents]:
+        path = folder / DOCS_FOLDER / FILE_NAME
+        if path.is_file():
+            files.append(path)
+        if (folder / ".git").exists() and not _is_submodule(folder):
+            break
+    return files
+
+
+def _is_submodule(folder: Path) -> bool:
+    link = folder / ".git"
+    if not link.is_file():
+        return False
+    git_folder = Path(link.read_text(encoding="utf-8").removeprefix("gitdir:").strip())
+    return "modules" in git_folder.parts and git_folder.parent.name != "worktrees"
+
+
+def load(*paths: Path) -> Project:
+    data, errors = {}, []
+    for path in paths:
+        try:
+            level = read_yaml(path)
+            _project(level)
+            data = _override(data, level)
+        except DescriptionError as error:
+            errors += [f"{path}: {text}" for text in error.errors]
+    if errors:
+        raise DescriptionError(errors)
+    return _project(data)
+
+
+def _override(upper, nearer):
+    if not isinstance(upper, dict):
+        return nearer
+    if nearer is None:
+        return upper
+    return {**upper, **{key: _override(upper.get(key), value) for key, value in nearer.items()}}
+
+
+def _project(content) -> Project:
     errors = []
-    data = _section(read_yaml(path), "", (STAMP, ITEMS, OPTIONS), errors)
+    data = _section(content, "", (STAMP, ITEMS, OPTIONS), errors)
     stamp = _section(data.get(STAMP), STAMP, (ORGANIZATION, LITERA, EXTRA, *SIGNERS), errors)
     extra = _section(stamp.get(EXTRA), f"{STAMP}, {EXTRA}", (EXTRA_LABEL, EXTRA_NAME), errors)
     options = _section(data.get(OPTIONS), OPTIONS, (MAX_SHEET, SPACE), errors)

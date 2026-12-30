@@ -15,7 +15,7 @@ from .sheet import Stamp
 class Document:
     code: str
     name: str
-    build: Callable[[Path, Stamp, Font, str], tuple[list[Sheet], str]]
+    build: Callable[[Path, Stamp, Font, str], tuple[list[Sheet], str, Sheet]]
 
 
 DOCUMENTS = {document.code: document for document in (

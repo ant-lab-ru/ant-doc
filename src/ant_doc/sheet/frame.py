@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 
 from ..font import CAPTION_SIZE, DESIGNATION_SIZE, NAME_SIZE, TEXT_SIZE, Font
@@ -20,6 +21,7 @@ SIGNATURES = (
     ("Утв.", "approver"),
 )
 FORM1_ONLY = ("extra",)
+SPACE_BETWEEN_INITIALS = re.compile(r"\b([A-ZА-ЯЁ]\.)\s+(?=[A-ZА-ЯЁ]\.)")
 
 
 def formats_up_to(limit: str) -> tuple:
@@ -98,7 +100,8 @@ def _changes(sheet, ox, oy, height, header_y, stamp, rows):
     for label, key in rows:
         sheet.text(ox, oy + y, 17, 5, stamp.extra_label if key == "extra" else label,
                    size=CAPTION_SIZE, align="left")
-        sheet.text(ox + 17, oy + y, 23, 5, stamp.signatures.get(key, ""), size=CAPTION_SIZE, align="left")
+        name = SPACE_BETWEEN_INITIALS.sub(r"\1", stamp.signatures.get(key, ""))
+        sheet.text(ox + 17, oy + y, 23, 5, name, size=CAPTION_SIZE, align="left")
         y += 5
 
 

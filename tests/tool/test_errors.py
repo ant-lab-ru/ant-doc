@@ -13,7 +13,7 @@ TWO_BLOCKS = "Блоки: {A: Первый, B: Второй}\nСвязи: [{От
 def errors_of(folder, description, capsys) -> str:
     path = write_description(folder, description)
     assert main([str(path)]) == 1
-    assert not path.with_suffix(".pdf").exists()
+    assert not list(path.parent.glob("*.pdf"))
     return capsys.readouterr().err
 
 
@@ -35,6 +35,22 @@ def test_merged_links_are_an_error(tmp_path, capsys):
     merged = ("Блоки: {A: Узел, B: Узел, C: Узел}\nСвязи: [{От: B, К: A}, {От: C, К: A}]\n"
               "Сетка: [[A, B, C]]")
     assert "линии связей сливаются" in errors_of(tmp_path, merged, capsys)
+
+
+def test_description_outside_docs_is_an_error(tmp_path, capsys):
+    (tmp_path / ".git").mkdir()
+    path = tmp_path / "Прибор-Э1.yml"
+    path.write_text(TWO_BLOCKS, encoding="utf-8")
+    assert main([str(path)]) == 1
+    assert "должно лежать в папке docs" in capsys.readouterr().err
+
+
+def test_folder_is_searched_only_in_docs(tmp_path):
+    inside = write_description(tmp_path / "board", TWO_BLOCKS)
+    outside = tmp_path / "Черновик-Э1.yml"
+    outside.write_text(TWO_BLOCKS, encoding="utf-8")
+    assert main([str(tmp_path), "--svg"]) == 0
+    assert inside.with_suffix(".svg").is_file() and not outside.with_suffix(".svg").exists()
 
 
 def test_unknown_project_key_is_an_error(tmp_path):

@@ -47,13 +47,15 @@ PROJECT = """
 def draw(folder: Path, description: str = EVERY_FEATURE, project: str = PROJECT) -> MeasuredSheet:
     path = write_description(folder, description, project)
     assert main([str(path)]) == 0
-    return MeasuredSheet(path.with_suffix(".pdf"))
+    [pdf] = path.parent.glob("*.pdf")
+    return MeasuredSheet(pdf)
 
 
 def write_description(folder: Path, description: str, project: str = PROJECT) -> Path:
-    folder.mkdir(parents=True, exist_ok=True)
-    (folder / "ant-doc.yml").write_text(project, encoding="utf-8")
-    path = folder / "Прибор-Э1.yml"
+    docs = folder / "docs"
+    docs.mkdir(parents=True, exist_ok=True)
+    (docs / "ant-doc.yml").write_text(project, encoding="utf-8")
+    path = docs / "Прибор-Э1.yml"
     path.write_text(description, encoding="utf-8")
     return path
 
